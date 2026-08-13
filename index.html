@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VΛRKH-0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Share+Tech+Mono&display=swap');
+:root{
+  --bg:#060707;
+  --panel:#0b0d0d;
+  --panel2:#101313;
+  --line:#222725;
+  --text:#b5bbb7;
+  --muted:#626a66;
+  --green:#718378;
+  --red:#704747;
+  --white:#d6dbd8;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"IBM Plex Mono",monospace;
+}
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:50;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(255,255,255,.012) 0px,
+    rgba(255,255,255,.012) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+#grain{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:51;
+  opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+.app{
+  width:min(1100px,calc(100% - 30px));
+  margin:auto;
+  padding-bottom:80px;
+}
+.topbar{
+  height:70px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  font-family:"Share Tech Mono",monospace;
+  letter-spacing:4px;
+  font-size:20px;
+}
+.brand span:first-child{color:var(--white)}
+.brand span:last-child{color:var(--red)}
+.status{
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1px;
+}
+.status .dot{
+  display:inline-block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#333936;
+  margin-right:7px;
+}
+.status.active .dot{
+  background:var(--green);
+  box-shadow:0 0 7px var(--green);
+}
+.screen{display:none}
+.screen.active{display:block}
+.boot{
+  max-width:700px;
+  margin:14vh auto 0;
+  text-align:center;
+}
+.label{
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:3px;
+}
+.boot h1{
+  margin:25px 0 4px;
+  font-family:"Share Tech Mono",monospace;
+  font-weight:400;
+  font-size:clamp(60px,12vw,115px);
+  letter-spacing:12px;
+  color:var(--white);
+}
+.subtitle{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+}
+.terminal{
+  margin:45px auto 30px;
+  max-width:540px;
+  padding:20px;
+  border:1px solid var(--line);
+  background:#080909;
+  text-align:left;
+  color:#69736d;
+  font-size:11px;
+  line-height:1.9;
+}
+.terminal p{margin:0}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.btn{
+  font-family:inherit;
+  cursor:pointer;
+}
+.start{
+  background:transparent;
+  border:1px solid #4a544f;
+  color:#aeb5b1;
+  padding:14px 25px;
+  letter-spacing:2px;
+  font-size:10px;
+}
+.start:hover{
+  background:#111714;
+  border-color:var(--green);
+}
+.warning{
+  margin-top:25px;
+  color:#3a403d;
+  font-size:8px;
+  letter-spacing:1px;
+}
+/* OBSERVER */
+.observer{
+  position:fixed;
+  top:82px;
+  right:22px;
+  width:210px;
+  z-index:20;
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(-4px);
+  transition:.4s ease;
+}
+.observer.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.observer-name{
+  color:#68736d;
+  font-size:9px;
+  letter-spacing:2px;
+  margin-bottom:4px;
+}
+.observer-message{
+  color:#89928d;
+  font-size:10px;
+  line-height:1.5;
+}
+.game-head{
+  margin-top:40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:30px;
+}
+.game-head h2{
+  margin:6px 0 0;
+  font-family:"Share Tech Mono",monospace;
+  font-weight:400;
+  font-size:28px;
+  letter-spacing:3px;
+}
+.progress{
+  width:260px;
+}
+.progress-text{
+  text-align:right;
+  color:var(--muted);
+  font-size:9px;
+  margin-bottom:7px;
+}
+.progress-bar{
+  height:2px;
+  background:#1a1e1c;
+}
+.progress-fill{
+  width:5%;
+  height:100%;
+  background:var(--green);
+  transition:.6s ease;
+}
+.content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:35px;
+}
+.panel{
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:28px;
+  min-height:430px;
+}
+.classification{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+  padding-bottom:13px;
+  border-bottom:1px solid var(--line);
+}
+.title{
+  font-family:"Share Tech Mono",monospace;
+  font-size:26px;
+  font-weight:400;
+  letter-spacing:2px;
+  margin:30px 0 15px;
+}
+.story{
+  color:#858e89;
+  font-size:12px;
+  line-height:1.9;
+}
+.visual{
+  min-height:120px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:25px;
+}
+.question-label{
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+}
+.question{
+  color:#c0c6c2;
+  font-size:14px;
+  line-height:1.8;
+  margin:25px 0;
+}
+.answers{
+  display:grid;
+  gap:8px;
+}
+.answer{
+  width:100%;
+  padding:13px;
+  background:#090b0b;
+  border:1px solid #252b28;
+  color:#87908b;
+  font-family:inherit;
+  text-align:left;
+  cursor:pointer;
+  font-size:11px;
+}
+.answer:hover,
+.answer.selected{
+  border-color:#59665f;
+  color:#d0d5d2;
+  background:#111513;
+}
+input{
+  width:100%;
+  padding:13px;
+  background:#070909;
+  border:1px solid #303633;
+  color:#d0d5d2;
+  outline:none;
+  font-family:inherit;
+}
+input:focus{
+  border-color:#59665f;
+}
+.verify{
+  width:100%;
+  margin-top:13px;
+  padding:13px;
+  background:#101512;
+  border:1px solid #3d4b43;
+  color:#a7b0aa;
+  font-family:inherit;
+  cursor:pointer;
+  font-size:10px;
+  letter-spacing:2px;
+}
+.hint{
+  background:none;
+  border:0;
+  color:#515955;
+  font-family:inherit;
+  font-size:9px;
+  cursor:pointer;
+  margin-top:13px;
+}
+.hint:hover{color:#8b958f}
+.hint-box{
+  min-height:30px;
+  color:#646e68;
+  font-size:9px;
+  line-height:1.6;
+  margin-top:12px;
+}
+.feedback{
+  min-height:25px;
+  margin-top:10px;
+  font-size:10px;
+}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.visual-code{
+  font-family:"Share Tech Mono",monospace;
+  font-size:25px;
+  letter-spacing:8px;
+  color:#87918b;
+}
+.room{
+  width:180px;
+  height:130px;
+  border:1px solid #29302c;
+  position:relative;
+}
+.door{
+  width:50px;
+  height:95px;
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  border:1px solid #454d49;
+}
+.dot{
+  width:4px;
+  height:4px;
+  background:#707a74;
+  position:absolute;
+  top:40%;
+  left:63%;
+  border-radius:50%;
+}
+.mirror{
+  width:115px;
+  height:140px;
+  border:1px solid #3c4540;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#343a37;
+  font-size:25px;
+}
+.final{
+  max-width:800px;
+  margin:12vh auto 0;
+}
+.final h1{
+  font-family:"Share Tech Mono",monospace;
+  font-weight:400;
+  font-size:70px;
+  letter-spacing:9px;
+  text-align:center;
+}
+.final-box{
+  margin-top:35px;
+  padding:30px;
+  border:1px solid var(--line);
+  background:#090b0b;
+  color:#858e89;
+  font-size:12px;
+  line-height:2;
+}
+.final-box strong{color:#cbd1cd}
+.final-red{
+  color:var(--red);
+}
+.blackout{
+  position:fixed;
+  inset:0;
+  background:#000;
+  z-index:40;
+  opacity:0;
+  pointer-events:none;
+  transition:1s;
+}
+.blackout.on{
+  opacity:1;
+}
+footer{
+  position:fixed;
+  left:20px;
+  right:20px;
+  bottom:13px;
+  display:flex;
+  justify-content:space-between;
+  color:#252a28;
+  font-size:7px;
+  letter-spacing:2px;
+}
+@media(max-width:750px){
+  .content{grid-template-columns:1fr}
+  .game-head{flex-direction:column;align-items:flex-start}
+  .progress{width:100%}
+  .observer{
+    top:75px;
+    right:12px;
+    width:170px;
+  }
+  .final h1{
+    font-size:45px;
+    letter-spacing:6px;
+  }
+}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+<div id="blackout" class="blackout"></div>
+<div class="observer" id="observer">
+  <div class="observer-name">NΛR-7</div>
+  <div class="observer-message" id="observerMessage"></div>
+</div>
+<main class="app">
+<header class="topbar">
+  <div class="brand">
+    <span>VΛRKH</span><span>-0</span>
+  </div>
+  <div class="status" id="status">
+    <span class="dot"></span>
+    SISTEMA INACTIVO
+  </div>
+</header>
+<!-- INICIO -->
+<section id="boot" class="screen active">
+  <div class="boot">
+    <div class="label">MEMORY OBSERVATION PROTOCOL</div>
+    <h1>VΛRKH-0</h1>
+    <div class="subtitle">
+      SISTEMA DE ANÁLISIS DE PATRONES
+    </div>
+    <div class="terminal">
+      <p>> buscando archivo...</p>
+      <p>> archivo encontrado</p>
+      <p>> integridad: <span class="red">37.4%</span></p>
+      <p>> módulos: <span class="green">20</span></p>
+      <p>> observador: <span>NΛR-7</span></p>
+      <p>> estado: esperando sujeto...</p>
+    </div>
+    <button class="start btn" id="start">
+      INICIAR
+    </button>
+    <div class="warning">
+      LA INFORMACIÓN GENERADA DURANTE ESTA SESIÓN SERÁ REGISTRADA.
+    </div>
+  </div>
+</section>
+<!-- JUEGO -->
+<section id="game" class="screen">
+  <div class="game-head">
+    <div>
+      <div class="label">ARCHIVO</div>
+      <h2 id="levelTitle">NIVEL 01</h2>
+    </div>
+    <div class="progress">
+      <div class="progress-text" id="progressText">
+        01 / 20
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <article class="panel">
+      <div class="classification">
+        <span>CLASIFICACIÓN</span>
+        <span id="classification">---</span>
+      </div>
+      <div class="title" id="title"></div>
+      <div class="story" id="story"></div>
+      <div class="visual" id="visual"></div>
+    </article>
+    <article class="panel">
+      <div class="question-label">
+        CONSULTA <span id="questionNumber">01</span>
+      </div>
+      <div class="question" id="question"></div>
+      <div id="answerArea"></div>
+      <button class="verify" id="verify">
+        VERIFICAR
+      </button>
+      <button class="hint" id="hint">
+        SOLICITAR PISTA
+      </button>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback" id="feedback"></div>
+    </article>
+  </div>
+</section>
+<!-- FINAL -->
+<section id="final" class="screen">
+  <div class="final">
+    <div class="label">ARCHIVO COMPLETO</div>
+    <h1>VΛRKH-0</h1>
+    <div class="final-box">
+      <p><strong>ANÁLISIS COMPLETADO</strong></p>
+      <p>20 / 20</p>
+      <br>
+      <p>
+        El sistema no ha encontrado una respuesta correcta.
+      </p>
+      <p>
+        Ha encontrado un patrón.
+      </p>
+      <br>
+      <div id="stats"></div>
+      <br>
+      <p>
+        <span class="final-red">
+          LOS RESULTADOS HAN SIDO ENVIADOS.
+        </span>
+      </p>
+      <p>
+        DESTINO: [CLASIFICADO]
+      </p>
+      <br>
+      <p>
+        <strong>NΛR-7</strong>
+      </p>
+      <p>
+        hemos terminado de observarte.
+      </p>
+      <br>
+      <p>
+        ahora podemos empezar.
+      </p>
+      <br>
+      <div id="postFinal"></div>
+    </div>
+  </div>
+</section>
+<footer>
+  <span>VΛRKH-0</span>
+  <span>MEMORY OBSERVATION SYSTEM</span>
+</footer>
+</main>
+<script>
+/* =========================================================
+   NIVELES
+   ========================================================= */
+const levels = [
+{
+title:"LA PUERTA",
+class:"ENTRADA",
+story:"Encontraste una habitación sin ventanas. Hay una puerta sin cerradura. Sobre ella aparece: «No todas las puertas sirven para entrar».",
+visual:`<div class="room"><div class="door"></div><div class="dot"></div></div>`,
+question:"Si una puerta no tiene cerradura, ¿qué necesitas para abrirla?",
+type:"text",
+answers:["empujar","empujarla"],
+hint:"No necesitas una llave."
+},
+{
+title:"TRES FORMAS",
+class:"OBSERVACIÓN",
+story:"Tres símbolos aparecen en una pantalla. El archivo dice: «Primero apareció lo que no tiene esquinas».",
+visual:`<div class="visual-code">△ ○ □</div>`,
+question:"¿Cuál es el símbolo correcto?",
+type:"choice",
+options:["△","○","□"],
+answers:["○"],
+hint:"Observa las formas."
+},
+{
+title:"SECUENCIA",
+class:"LÓGICA",
+story:"Un monitor muestra una secuencia incompleta.",
+visual:`<div class="visual-code">1 1 2 3 5 8 ?</div>`,
+question:"¿Qué número continúa?",
+type:"text",
+answers:["13"],
+hint:"Cada número depende de los dos anteriores."
+},
+{
+title:"LA HABITACIÓN",
+class:"PERCEPCIÓN",
+story:"La habitación parece vacía. El archivo dice que hay cuatro cosas dentro.",
+visual:`<div class="room"><div class="door"></div><div class="dot"></div></div>`,
+question:"¿Qué está presente pero no puedes ver?",
+type:"text",
+answers:["aire","oxigeno","oxígeno"],
+hint:"No todo lo presente puede verse."
+},
+{
+title:"MEMORIA",
+class:"RECUERDO",
+story:"El sistema pregunta por algo que apareció al principio.",
+visual:`<div class="visual-code">MEMORY</div>`,
+question:"¿Qué necesitabas para abrir la primera puerta?",
+type:"text",
+answers:["empujar","empujarla"],
+hint:"Ya conoces la respuesta."
+},
+{
+title:"EL MENSAJE",
+class:"CRIPTOGRAFÍA",
+story:"Una nota contiene: MB DMBWF. Cada letra fue desplazada una posición.",
+visual:`<div class="visual-code">MB DMBWF</div>`,
+question:"Descifra el mensaje.",
+type:"text",
+answers:["la clave"],
+hint:"M se convierte en L."
+},
+{
+title:"EL ESPEJO",
+class:"ANOMALÍA",
+story:"El espejo no refleja tu rostro. Solo muestra una palabra.",
+visual:`<div class="mirror">ODNUM</div>`,
+question:"¿Qué palabra aparece al leerla al revés?",
+type:"text",
+answers:["mundo"],
+hint:"Empieza por la última letra."
+},
+{
+title:"EL ARCHIVO",
+class:"DOCUMENTO",
+story:"Un documento incompleto menciona una palabra repetidamente.",
+visual:`<div class="terminal"><p>R•••NSTRUCCIÓN</p></div>`,
+question:"Completa la palabra.",
+type:"text",
+answers:["reconstruccion","reconstrucción"],
+hint:"Es una palabra importante para VΛRKH-0."
+},
+{
+title:"CONTRADICCIÓN",
+class:"ANÁLISIS",
+story:"Dos archivos contienen afirmaciones contradictorias. El segundo fue escrito después.",
+visual:`<div class="terminal"><p>A: LA PUERTA ESTÁ ABIERTA</p><p>B: LA PUERTA NUNCA SE ABRIÓ</p></div>`,
+question:"¿Cuál es la afirmación más reciente?",
+type:"choice",
+options:["La puerta está abierta","La puerta nunca se abrió","No se puede saber"],
+answers:["La puerta nunca se abrió"],
+hint:"El archivo B fue escrito después."
+},
+{
+title:"MITAD",
+class:"DECISIÓN",
+story:"Has llegado al centro del protocolo.",
+visual:`<div class="visual-code">10 / 20</div>`,
+question:"Escribe la palabra repetida en: «Si decides continuar, continuarás».",
+type:"text",
+answers:["continuar"],
+hint:"Está escrita dos veces."
+},
+{
+title:"EL OBSERVADOR",
+class:"ENTIDAD",
+story:"Aparece una secuencia junto a una nueva línea: «Te he estado observando».",
+visual:`<div class="visual-code">2 4 8 16 ?</div>`,
+question:"¿Qué número continúa?",
+type:"text",
+answers:["32"],
+hint:"Cada número se duplica."
+},
+{
+title:"LA LLAVE",
+class:"MEMORIA",
+story:"Cuatro palabras aparecen en pantalla.",
+visual:`<div class="visual-code">PUERTA / ESPEJO / LLAVE / NOMBRE</div>`,
+question:"¿Cuál estaba relacionada con el primer prototipo?",
+type:"choice",
+options:["PUERTA","ESPEJO","LLAVE","NOMBRE"],
+answers:["LLAVE"],
+hint:"Recuerda el inicio."
+},
+{
+title:"EL ERROR",
+class:"SISTEMA",
+story:"El sistema muestra varios errores.",
+visual:`<div class="terminal"><p>ERROR: OPERADOR NO ENCONTRADO</p><p>ERROR: OPERADOR ENCONTRADO</p><p>ERROR: ARCHIVO SIN OPERADOR</p></div>`,
+question:"¿Qué palabra aparece tres veces?",
+type:"text",
+answers:["operador"],
+hint:"Busca la palabra repetida."
+},
+{
+title:"NIVEL 00",
+class:"ANOMALÍA",
+story:"Existe una habitación que no aparece en el mapa. Su número es 00.",
+visual:`<div class="visual-code">00</div>`,
+question:"«No soy el principio. Soy lo que queda cuando eliminas el principio». ¿Qué soy?",
+type:"text",
+answers:["final","fin"],
+hint:"Piensa en lo que queda después del comienzo."
+},
+{
+title:"REINICIO",
+class:"MEMORIA",
+story:"El sistema se reinicia, pero algo extraño ocurre: tu memoria permanece.",
+visual:`<div class="terminal"><p>> REINICIANDO...</p><p>> MEMORIA CONSERVADA</p></div>`,
+question:"¿Cuántos niveles tiene VΛRKH-0?",
+type:"text",
+answers:["20","veinte"],
+hint:"El número nunca desapareció."
+},
+{
+title:"LAS PREGUNTAS",
+class:"META",
+story:"Las preguntas empiezan a parecer menos importantes que las respuestas.",
+visual:`<div class="visual-code">RECUERDA / OBSERVA / NO CONFÍES</div>`,
+question:"¿Cuál de estas palabras NO aparece exactamente?",
+type:"choice",
+options:["RECUERDA","OBSERVA","CONFÍA"],
+answers:["CONFÍA"],
+hint:"Hay una diferencia entre «NO CONFÍES» y «CONFÍA»."
+},
+{
+title:"EL CREADOR",
+class:"HISTORIA",
+story:"Un registro incompleto dice: «Si alguien llega al final... significa que todavía funciona».",
+visual:`<div class="terminal"><p>CREADOR: [REDACTED]</p><p>ÚLTIMO REGISTRO:</p><p>«Si alguien llega al final...</p><p>...significa que todavía funciona.»</p></div>`,
+question:"¿Qué significa llegar al final?",
+type:"text",
+answers:["que todavía funciona","todavia funciona","que funciona"],
+hint:"La respuesta está en el registro."
+},
+{
+title:"RECONSTRUCCIÓN",
+class:"CLAVE",
+story:"Los fragmentos comienzan a encajar. VΛRKH-0 aparece descrito como un protocolo.",
+visual:`<div class="visual-code">RECONSTRUCCIÓN</div>`,
+question:"¿Para qué fue creado VΛRKH-0?",
+type:"text",
+answers:["reconstruir","recordar"],
+hint:"Piensa en todo lo que has hecho."
+},
+{
+title:"LA ÚLTIMA PREGUNTA",
+class:"VERDAD",
+story:"No queda ninguna pista. El sistema deja de ayudarte.",
+visual:`<div class="visual-code">19 / 20</div>`,
+question:"¿Qué estabas intentando encontrar cuando comenzaste?",
+type:"text",
+answers:[],
+special:true,
+hint:"No existe una respuesta correcta."
+},
+{
+title:"VΛRKH-0",
+class:"ORIGEN",
+story:"El archivo está completo.",
+visual:`<div class="visual-code">20 / 20</div>`,
+question:"Escribe el nombre del protocolo.",
+type:"text",
+answers:["varkh","vλrkh"],
+hint:"Lo has visto durante toda la sesión."
+}
+];
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let current=0;
+let selected=null;
+const stats={
+  answers:0,
+  wrong:0,
+  hints:0,
+  changes:0,
+  startTime:null,
+  levelTimes:[]
+};
+let levelStart;
+/* =========================================================
+   ELEMENTOS
+   ========================================================= */
+const boot=document.getElementById("boot");
+const game=document.getElementById("game");
+const final=document.getElementById("final");
+const start=document.getElementById("start");
+const status=document.getElementById("status");
+const observer=document.getElementById("observer");
+const observerMessage=document.getElementById("observerMessage");
+const levelTitle=document.getElementById("levelTitle");
+const progressText=document.getElementById("progressText");
+const progressFill=document.getElementById("progressFill");
+const classification=document.getElementById("classification");
+const title=document.getElementById("title");
+const story=document.getElementById("story");
+const visual=document.getElementById("visual");
+const questionNumber=document.getElementById("questionNumber");
+const question=document.getElementById("question");
+const answerArea=document.getElementById("answerArea");
+const verify=document.getElementById("verify");
+const hint=document.getElementById("hint");
+const hintBox=document.getElementById("hintBox");
+const feedback=document.getElementById("feedback");
+/* =========================================================
+   INICIO
+   ========================================================= */
+start.onclick=()=>{
+  stats.startTime=Date.now();
+  boot.classList.remove("active");
+  game.classList.add("active");
+  status.classList.add("active");
+  status.innerHTML='<span class="dot"></span>SISTEMA ACTIVO';
+  levelStart=Date.now();
+  loadLevel(0);
+  observerSay("presencia detectada.");
+};
+/* =========================================================
+   CARGAR NIVEL
+   ========================================================= */
+function loadLevel(index){
+  current=index;
+  selected=null;
+  levelStart=Date.now();
+  const l=levels[index];
+  levelTitle.textContent=
+    `NIVEL ${String(index+1).padStart(2,"0")}`;
+  progressText.textContent=
+    `${String(index+1).padStart(2,"0")} / 20`;
+  progressFill.style.width=
+    `${((index+1)/20)*100}%`;
+  classification.textContent=l.class;
+  title.textContent=l.title;
+  story.textContent=l.story;
+  visual.innerHTML=l.visual;
+  questionNumber.textContent=
+    String(index+1).padStart(2,"0");
+  question.textContent=l.question;
+  answerArea.innerHTML="";
+  hintBox.textContent="";
+  feedback.textContent="";
+  feedback.className="feedback";
+  if(l.type==="choice"){
+    const box=document.createElement("div");
+    box.className="answers";
+    l.options.forEach(option=>{
+      const b=document.createElement("button");
+      b.className="answer";
+      b.textContent=option;
+      b.onclick=()=>{
+        if(selected!==null &&
+           selected!==option){
+          stats.changes++;
+          observerSay("has cambiado de opinión.");
+        }
+        selected=option;
+        document
+          .querySelectorAll(".answer")
+          .forEach(x=>x.classList.remove("selected"));
+        b.classList.add("selected");
+      };
+      box.appendChild(b);
+    });
+    answerArea.appendChild(box);
+  }else{
+    const input=document.createElement("input");
+    input.id="answer";
+    input.placeholder="escribe tu respuesta...";
+    input.autocomplete="off";
+    input.onkeydown=e=>{
+      if(e.key==="Enter"){
+        check();
+      }
+    };
+    answerArea.appendChild(input);
+  }
+}
+/* =========================================================
+   PISTA
+   ========================================================= */
+hint.onclick=()=>{
+  stats.hints++;
+  hintBox.textContent=
+    "PISTA: "+levels[current].hint;
+  observerSay(
+    stats.hints===1
+      ? "sabía que pedirías una pista."
+      : "otra vez."
+  );
+};
+/* =========================================================
+   VERIFICAR
+   ========================================================= */
+verify.onclick=check;
+function check(){
+  const l=levels[current];
+  let answer="";
+  if(l.type==="choice"){
+    if(!selected){
+      bad("selecciona una respuesta.");
+      return;
+    }
+    answer=selected;
+  }else{
+    const input=document.getElementById("answer");
+    answer=input.value.trim();
+    if(!answer){
+      bad("no has respondido.");
+      return;
+    }
+  }
+  const elapsed=
+    (Date.now()-levelStart)/1000;
+  stats.levelTimes.push(elapsed);
+  stats.answers++;
+  /* NIVEL 19 */
+  if(l.special){
+    observerSay(
+      elapsed>25
+        ? "te lo estás pensando demasiado."
+        : "no te lo estás pensando."
+    );
+    good("respuesta registrada.");
+    setTimeout(()=>{
+      loadLevel(current+1);
+    },1300);
+    return;
+  }
+  const normalized=
+    normalize(answer);
+  const correct=
+    l.answers.some(
+      x=>normalize(x)===normalized
+    );
+  if(correct){
+    good(successText(current));
+    if(elapsed<5){
+      setTimeout(()=>{
+        observerSay("rápido.");
+      },700);
+    }
+    setTimeout(()=>{
+      if(current===19){
+        showFinal();
+      }else{
+        loadLevel(current+1);
+        observerLevel();
+      }
+    },1400);
+  }else{
+    stats.wrong++;
+    bad(errorText(current));
+    observerSay(
+      stats.wrong===1
+        ? "interesante."
+        : "sigues intentando."
+    );
+  }
+}
+/* =========================================================
+   NORMALIZAR
+   ========================================================= */
+function normalize(text){
+  return text
+    .toLowerCase()
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"");
+}
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+function good(text){
+  feedback.textContent="✓ "+text;
+  feedback.className="feedback good";
+}
+function bad(text){
+  feedback.textContent="× "+text;
+  feedback.className="feedback bad";
+}
+function successText(i){
+  const messages=[
+    "la puerta se abre.",
+    "observación correcta.",
+    "secuencia reconstruida.",
+    "presencia identificada.",
+    "memoria verificada.",
+    "mensaje reconstruido.",
+    "reflejo corregido.",
+    "archivo reconstruido.",
+    "contradicción resuelta.",
+    "mitad completada.",
+    "patrón reconocido.",
+    "memoria aceptada.",
+    "error comprendido.",
+    "anomalía registrada.",
+    "memoria conservada.",
+    "patrón confirmado.",
+    "registro localizado.",
+    "fragmento reconstruido.",
+    "respuesta registrada.",
+    "archivo completo."
+  ];
+  return messages[i];
+}
+function errorText(i){
+  const messages=[
+    "la puerta permanece cerrada.",
+    "esa forma no corresponde.",
+    "la secuencia continúa.",
+    "todavía falta algo.",
+    "memoria incorrecta.",
+    "mensaje incompleto.",
+    "el espejo no coincide.",
+    "archivo incompleto.",
+    "contradicción no resuelta.",
+    "todavía no.",
+    "patrón incorrecto.",
+    "memoria rechazada.",
+    "error persistente.",
+    "no deberías estar aquí.",
+    "el sistema recuerda.",
+    "observa mejor.",
+    "registro incorrecto.",
+    "reconstrucción incompleta.",
+    "respuesta registrada.",
+    "..."
+  ];
+  return messages[i];
+}
+/* =========================================================
+   OBSERVADOR
+   ========================================================= */
+let observerTimer;
+function observerSay(message){
+  observerMessage.textContent=message;
+  observer.classList.add("show");
+  clearTimeout(observerTimer);
+  observerTimer=setTimeout(()=>{
+    observer.classList.remove("show");
+  },4200);
+}
+/* =========================================================
+   MENSAJES AUTOMÁTICOS
+   ========================================================= */
+function observerLevel(){
+  const messages=[
+    "continúa.",
+    "eso era lo esperado.",
+    "te estás acostumbrando.",
+    "no necesitas una pista.",
+    "sigues aquí.",
+    "cada respuesta aporta algo.",
+    "interesante patrón.",
+    "estás empezando a entenderlo.",
+    "no mires demasiado atrás.",
+    "ya falta poco."
+  ];
+  const message=
+    messages[Math.floor(Math.random()*messages.length)];
+  setTimeout(()=>{
+    observerSay(message);
+  },600);
+}
+/* =========================================================
+   TIEMPO DE INACTIVIDAD
+   ========================================================= */
+let lastActivity=Date.now();
+["mousemove","keydown","click","touchstart"].forEach(event=>{
+  document.addEventListener(event,()=>{
+    lastActivity=Date.now();
+  });
+});
+setInterval(()=>{
+  if(!game.classList.contains("active")) return;
+  const idle=
+    (Date.now()-lastActivity)/1000;
+  if(idle>35){
+    observerSay("sigues aquí.");
+    lastActivity=Date.now();
+  }
+},5000);
+/* =========================================================
+   FINAL
+   ========================================================= */
+function showFinal(){
+  game.classList.remove("active");
+  final.classList.add("active");
+  status.innerHTML=
+    '<span class="dot"></span>ARCHIVO COMPLETO';
+  const totalTime=
+    Math.floor((Date.now()-stats.startTime)/1000);
+  const minutes=
+    Math.floor(totalTime/60);
+  const seconds=
+    String(totalTime%60).padStart(2,"0");
+  document.getElementById("stats").innerHTML=`
+    <p>PATRONES DETECTADOS &nbsp;&nbsp; 20</p>
+    <p>DECISIONES REGISTRADAS &nbsp; ${stats.answers}</p>
+    <p>ERRORES &nbsp;&nbsp; ${stats.wrong}</p>
+    <p>PISTAS UTILIZADAS &nbsp;&nbsp; ${stats.hints}</p>
+    <p>CAMBIOS DE OPINIÓN &nbsp;&nbsp; ${stats.changes}</p>
+    <p>DURACIÓN DE SESIÓN &nbsp;&nbsp; ${minutes}:${seconds}</p>
+  `;
+  setTimeout(()=>{
+    observerSay("hemos terminado de observarte.");
+  },800);
+  setTimeout(()=>{
+    document.getElementById("postFinal").innerHTML=`
+      <p>ahora podemos empezar.</p>
+      <br>
+      <p class="final-red">
+        VΛRKH-0 // MODO DE OBSERVACIÓN
+      </p>
+      <p>SUJETO: 01</p>
+      <p>PERFIL COMPATIBLE.</p>
+      <p>INICIANDO BÚSQUEDA.</p>
+      <br>
+      <p>SUJETO: 02</p>
+      <p>SUJETO: 03</p>
+      <p>SUJETO: 04</p>
+      <p>SUJETO: 05</p>
+      <p>...</p>
+      <br>
+      <p class="final-red">
+        SUJETOS REGISTRADOS: 18,492
+      </p>
+      <br>
+      <p>NΛR-7</p>
+      <p>
+        el siguiente no tardará.
+      </p>
+      <br>
+      <p>
+        VΛRKH-0<br>
+        SESIÓN TERMINADA
+      </p>
+      <p style="color:#303633">
+        NO BORRAR DATOS
+      </p>
+    `;
+  },3000);
+}
+/* =========================================================
+   INICIO DE LA OBSERVACIÓN
+   ========================================================= */
+setTimeout(()=>{
+  if(boot.classList.contains("active")){
+    observerSay("esperando.");
+  }
+},5000);
+</script>
+</body>
+</html>
